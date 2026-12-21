@@ -1,7 +1,7 @@
 {
   "name": "CAMA",
   "short_name": "CAMA",
-  "description": "Receitas, menus e listas de compras.",
+  "description": "Receitas, eventos e listas de compras.",
   "lang": "pt-PT",
   "start_url": "./",
   "scope": "./",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>CAMA</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="CAMA: receitas, menus e listas de compras.">
+<meta name="description" content="CAMA: receitas, eventos e listas de compras.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#cb2c1b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -166,8 +166,8 @@ ol i{border-color:transparent!important;background:var(--palco);color:var(--tx)}
 .cm.antes .d{background:var(--soft)}
 .cm .t{padding:14px 16px;display:flex;flex-direction:column;gap:5px;justify-content:center}.cm h3{font-size:20px}.cm p{margin:0;font-size:15px;line-height:1.4;color:var(--soft)}.cm .m{font-size:14px;font-weight:600}
 </style>
-<header id="mcapa"><div class="in"><div class="barra"><a class="b" href="#menus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menus</a><button class="b" id="meditar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></svg>Alterar</button></div><div class="g" id="mcapag"></div></div></header>
-<nav id="viz" aria-label="Outros menus"><div class="in" id="vizin"></div></nav>
+<header id="mcapa"><div class="in"><div class="barra"><a class="b" href="#menus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Eventos</a><button class="b" id="meditar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></svg>Alterar</button></div><div class="g" id="mcapag"></div></div></header>
+<nav id="viz" aria-label="Outros eventos"><div class="in" id="vizin"></div></nav>
 <main class="in" id="mcorpo"></main>
 </div>
 
@@ -231,7 +231,7 @@ dialog fieldset{border:0;margin:0;padding:0}
   <button class="b forte" id="ago">Entrar</button>
   <button class="lk" type="button" id="aesq">Esqueci-me da palavra-passe</button>
 </form></div>
-<dialog id="dconta" aria-labelledby="dct"><div><h2 id="dct">Conta</h2><p id="quem"></p><p>As receitas e os menus ficam guardados na nuvem e iguais no telemóvel e no computador. Só tu as vês.</p>
+<dialog id="dconta" aria-labelledby="dct"><div><h2 id="dct">Conta</h2><p id="quem"></p><p>As receitas e os eventos ficam guardados na nuvem e iguais no telemóvel e no computador. Só tu as vês.</p>
   <button class="b" type="button" id="copia">Guardar uma cópia de tudo</button><button class="b" type="button" id="sair">Terminar sessão</button><button class="b forte" type="button" id="fconta">Fechar</button></div></dialog>
 <style>
 .esc{max-height:none;display:grid}.esc h3{font:700 15px/1.3 Figtree,sans-serif;color:var(--soft);margin:14px 0 2px}.esc h3:first-child{margin-top:0}
@@ -241,7 +241,7 @@ dialog fieldset{border:0;margin:0;padding:0}
 #dmenu input[type=date]{width:100%;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:0 14px;height:48px;display:block;-webkit-appearance:none;appearance:none}
 </style>
 <dialog id="dmenu" aria-labelledby="mdt"><form id="fm" novalidate>
-  <h2 id="mdt">Novo menu</h2>
+  <h2 id="mdt">Novo evento</h2>
   <label class="c"><span>Título</span><input type="text" id="mnome" maxlength="80" placeholder="Jantar de Natal" autocomplete="off"></label>
   <div class="par"><label class="c"><span>Data</span><input type="date" id="mdata"></label><label class="c"><span>Pessoas (opcional)</span><input type="text" id="mpess" maxlength="20" inputmode="numeric" placeholder="6" autocomplete="off"></label></div>
   <fieldset><legend>Refeição</legend><div class="op" id="mmom"></div></fieldset>
@@ -404,8 +404,8 @@ const ordem=a=>a.sort((x,y)=>(x.criada||0)-(y.criada||0)||String(x.nome).localeC
 const cartao=(r,o)=>`<a class="r ${cls(r)}" href="#r-${esc(r.id)}"><div class="palco">${imagem(r)}</div><div class="t"><h3>${esc(r.nome)}</h3><p>${esc(r.descricao)}</p><div class="m">${esc([o?onde(r):'',r.tempo&&String(r.tempo).replace(/\*/g,'')].filter(Boolean).join(' · '))}</div></div></a>`;
 function lista(){
   const todas=[...recs.values()],q=norm($('#q').value.trim());
-  $('#abas').innerHTML=SEC.map(s=>`<button type="button" role="tab" data-s="${esc(s.id)}" aria-selected="${!q&&s.id===sec}">${esc(s.n)}<span>${carregou?todas.filter(r=>secOf(r)===s).length:''}</span></button>`).join('')+`<button type="button" role="tab" data-s="menus" aria-selected="${!q&&sec==='menus'}">Menus<span>${carregou?menus.size:''}</span></button>`;
-  $('#novat').textContent=sec==='menus'&&!q?'Novo menu':'Nova';
+  $('#abas').innerHTML=SEC.map(s=>`<button type="button" role="tab" data-s="${esc(s.id)}" aria-selected="${!q&&s.id===sec}">${esc(s.n)}<span>${carregou?todas.filter(r=>secOf(r)===s).length:''}</span></button>`).join('')+`<button type="button" role="tab" data-s="menus" aria-selected="${!q&&sec==='menus'}">Eventos<span>${carregou?menus.size:''}</span></button>`;
+  $('#novat').textContent=sec==='menus'&&!q?'Novo evento':'Nova';
   if(!carregou){$('#grupos').innerHTML='';return}
   if(q){const w=q.split(/\s+/),a=ordem(todas.filter(r=>{const t=norm([r.nome,r.descricao,onde(r),...arr(r.ingredientes)].join(' '));return w.every(x=>t.includes(x))}));
     $('#grupos').innerHTML=`<section class="grupo"><h2>${a.length?a.length+(a.length===1?' receita encontrada':' receitas encontradas'):'Nada encontrado'}</h2>${a.length?`<div class="grade">${a.map(r=>cartao(r,1)).join('')}</div>`:'<p>Experimenta outro ingrediente ou outra palavra do nome.</p>'}</section>`;return}
@@ -418,7 +418,7 @@ function lista(){
 /* ---------- ficha ---------- */
 function ficha(){
   const r=recs.get(aberta);if(!r)return;
-  $('#ficha').className=cls(r);const vm=vemDe&&menus.get(vemDe);$('#voltar').href='#'+(vm?'m-'+vm.id:secOf(r).id);$('#voltar span').textContent=vm?'Menu':secOf(r).n;
+  $('#ficha').className=cls(r);const vm=vemDe&&menus.get(vemDe);$('#voltar').href='#'+(vm?'m-'+vm.id:secOf(r).id);$('#voltar span').textContent=vm?'Evento':secOf(r).n;
   $('#capag').innerHTML=`<div><p class="onde">${esc(onde(r))}</p><h1>${esc(r.nome)}</h1><p class="desc">${esc(r.descricao)}</p></div><div class="capa">${imagem(r)}</div>`;
   let i=0,ul=false,h='';
   for(const x of arr(r.ingredientes)){if(/:\s*$/.test(x)){h+=(ul?'</ul>':'')+`<h3>${esc(x.replace(/:\s*$/,''))}</h3>`;ul=false;continue}
@@ -488,9 +488,9 @@ const dataLonga=s=>{const t=fd(s,{weekday:'long',day:'numeric',month:'long',...(
 const limpaM=(id,d)=>({momento:'Jantar',nome:'',pessoas:'',criada:0,...d,id,data:/^\d{4}-\d\d-\d\d$/.test(d?.data)?d.data:hoje(),receitas:(Array.isArray(d?.receitas)?d.receitas:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),x:+x.x>0?+x.x:1,nome:String(x.nome||'')})),extra:(Array.isArray(d?.extra)?d.extra:[]).filter(x=>x&&x.id),tenho:d?.tenho||{},comprado:d?.comprado||{}});
 function cartaoM(m,antes){const n=m.receitas.length,f=faltam(m),tot=compras(m).filter(i=>!i.tenho).length;
   return`<a class="cm${antes?' antes':''}" href="#m-${esc(m.id)}"><div class="d">${esc(fd(m.data,{weekday:'short'}))}<b>${dt(m.data).getDate()}</b>${esc(fd(m.data,{month:'short'}))}</div><div class="t"><h3>${esc(nomeM(m))}</h3><p>${n?esc(m.receitas.map(x=>recs.get(x.id)?.nome||x.nome).join(' · ')):'Ainda sem receitas'}</p>${tot&&!antes?`<div class="m">${f?f+' por comprar':'Compras feitas'}</div>`:''}</div></a>`}
-function listaMenus(){const h=hoje(),t=ordM(),prox=t.filter(m=>m.data>=h),ant=t.filter(m=>m.data<h).reverse(),novo=`<button type="button" class="mais" data-menu="1">${MAIS}Novo menu</button>`;
+function listaMenus(){const h=hoje(),t=ordM(),prox=t.filter(m=>m.data>=h),ant=t.filter(m=>m.data<h).reverse(),novo=`<button type="button" class="mais" data-menu="1">${MAIS}Novo evento</button>`;
   $('#grupos').innerHTML=t.length?`<section class="grupo"><h2>Próximos</h2><div class="grade larga">${prox.map(m=>cartaoM(m)).join('')}${novo}</div></section>${ant.length?`<section class="grupo"><h2>Anteriores</h2><div class="grade larga">${ant.map(m=>cartaoM(m,1)).join('')}</div></section>`:''}`
-  :`<section class="grupo"><div class="grade"><button type="button" class="mais vazio menu" data-menu="1">${prato(null,1)}<div><b>Ainda sem menus</b><span>Escolher a data e as receitas do primeiro</span></div></button></div></section>`}
+  :`<section class="grupo"><div class="grade"><button type="button" class="mais vazio menu" data-menu="1">${prato(null,1)}<div><b>Ainda sem eventos</b><span>Escolher a data e as receitas do primeiro</span></div></button></div></section>`}
 const X=[.5,1,1.5,2,3,4,5,6,8,10],VISTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 function pagina(){
   const m=menus.get(menuAb);if(!m)return;
@@ -541,7 +541,7 @@ function escolhas(){const q=norm($('#mq').value.trim()),h=listaEsc(q,mSel);
   $('#esc').innerHTML=h||`<p style="margin:8px 0">${q?'Nenhuma receita com esse nome.':'Ainda não há receitas.'}</p>`}
 const conta=()=>$('#mconta').textContent=mSel.size?'· '+mSel.size+(mSel.size===1?' escolhida':' escolhidas'):'';
 $('#esc').addEventListener('change',e=>{mSel[e.target.checked?'add':'delete'](e.target.value);conta()});$('#mq').addEventListener('input',escolhas);
-function abrirMenu(m){mId=m?.id||null;mSel=new Set((m?.receitas||[]).map(x=>x.id));$('#mdt').textContent=m?'Alterar menu':'Novo menu';$('#mdata').value=m?.data||hoje();$('#mo-'+Math.max(0,MOM.indexOf(m?.momento||'Jantar'))).checked=true;$('#mnome').value=m?.nome||'';$('#mpess').value=m?.pessoas||'';$('#mq').value='';$('#mq').hidden=recs.size<12;$('#mapagar').hidden=!m;$('#merro').hidden=true;escolhas();conta();dm.showModal();dm.scrollTop=0}
+function abrirMenu(m){mId=m?.id||null;mSel=new Set((m?.receitas||[]).map(x=>x.id));$('#mdt').textContent=m?'Alterar evento':'Novo evento';$('#mdata').value=m?.data||hoje();$('#mo-'+Math.max(0,MOM.indexOf(m?.momento||'Jantar'))).checked=true;$('#mnome').value=m?.nome||'';$('#mpess').value=m?.pessoas||'';$('#mq').value='';$('#mq').hidden=recs.size<12;$('#mapagar').hidden=!m;$('#merro').hidden=true;escolhas();conta();dm.showModal();dm.scrollTop=0}
 $('#meditar').onclick=()=>abrirMenu(menus.get(menuAb));$('#mcancelar').onclick=()=>dm.close();
 const merro=t=>{$('#merro').textContent=t;$('#merro').hidden=false;$('#merro').scrollIntoView({block:'nearest'})};
 $('#fm').addEventListener('submit',e=>{e.preventDefault();if(!eu){merro('Ainda sem sessão iniciada.');return}const data=$('#mdata').value;if(!data){merro('Falta a data.');return}
@@ -549,7 +549,7 @@ $('#fm').addEventListener('submit',e=>{e.preventDefault();if(!eu){merro('Ainda s
   const receitas=[...antes.filter(x=>mSel.has(x.id)),...[...mSel].filter(i=>!antes.some(x=>x.id===i)&&recs.has(i)).map(i=>({id:i,x:1,nome:recs.get(i).nome}))];
   gravaMenu(limpaM(id,{...(v||{criada:Date.now()}),data,momento:$('[name=mom]:checked').value,nome:$('#mnome').value.trim(),pessoas:$('#mpess').value.trim(),receitas}));
   dm.close();if(location.hash==='#m-'+id){rota()}else location.hash='m-'+id});
-$('#mapagar').onclick=async()=>{const m=menus.get(mId);if(!m)return;try{if(aEmpurrar)await aEmpurrar;falha(await sb.from('menus').delete().eq('id',m.id));menus.delete(m.id);sujos.delete(m.id);guardaMenus();dm.close();location.hash='menus';toast('Menu apagado','Anular',()=>{gravaMenu(m);location.hash='m-'+m.id})}catch{merro('Só é possível apagar com internet. Tenta outra vez.')}};
+$('#mapagar').onclick=async()=>{const m=menus.get(mId);if(!m)return;try{if(aEmpurrar)await aEmpurrar;falha(await sb.from('menus').delete().eq('id',m.id));menus.delete(m.id);sujos.delete(m.id);guardaMenus();dm.close();location.hash='menus';toast('Evento apagado','Anular',()=>{gravaMenu(m);location.hash='m-'+m.id})}catch{merro('Só é possível apagar com internet. Tenta outra vez.')}};
 
 /* ---------- organizar secções ---------- */
 async function gravaSec(c){falha(await sb.from('receitas_config').upsert({email:eu.email.toLowerCase(),data:{seccoes:c},updated_at:new Date().toISOString()}));SEC=limpaSec(c);poe('sec.'+eu.id,SEC)}
@@ -735,7 +735,7 @@ $('#fa').addEventListener('submit',async e=>{e.preventDefault();const email=$('#
 $('#aesq').onclick=async()=>{const email=$('#aemail').value.trim().toLowerCase();if(!email){amsg('Escreve primeiro o teu email.');$('#aemail').focus();return}
   try{falha(await sb.auth.resetPasswordForEmail(email,{redirectTo:appUrl()}));amsg('Enviámos um link para '+email+'. Abre-o para escolheres uma nova palavra-passe.')}catch(x){amsg('Não foi possível enviar: '+(x?.message||'sem ligação'))}};
 $('#conta').onclick=()=>$('#dconta').showModal();$('#fconta').onclick=()=>$('#dconta').close();
-$('#sair').onclick=async()=>{await empurra();if(sujos.size){toast('Há menus por sincronizar. Liga-te à internet antes de sair.');$('#dconta').close();return}try{await sb.auth.signOut({scope:'local'})}catch{}if(eu){desliga();entrada('entrar')}};
+$('#sair').onclick=async()=>{await empurra();if(sujos.size){toast('Há eventos por sincronizar. Liga-te à internet antes de sair.');$('#dconta').close();return}try{await sb.auth.signOut({scope:'local'})}catch{}if(eu){desliga();entrada('entrar')}};
 $('#copia').onclick=()=>{const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify({seccoes:SEC,receitas:[...recs.values()],menus:ordM()},null,1)],{type:'application/json'}));a.download=`cama-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
 
 async function arranca(){
