@@ -1,7 +1,7 @@
 {
-  "name": "Receitas",
-  "short_name": "Receitas",
-  "description": "Livro de receitas pessoal.",
+  "name": "CAMA",
+  "short_name": "CAMA",
+  "description": "Receitas, menus e listas de compras.",
   "lang": "pt-PT",
   "start_url": "./",
   "scope": "./",
