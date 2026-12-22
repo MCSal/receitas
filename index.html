@@ -94,7 +94,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <div id="ficha" hidden>
 <style>
 #capa{background:var(--palco);color:var(--tx);padding-top:calc(env(safe-area-inset-top,0px) + 12px);overflow:hidden}
-#capa .barra{display:flex;justify-content:space-between;gap:10px}
+#capa .barra{display:flex;justify-content:space-between;gap:10px}#capa .topo2{display:flex;gap:8px}.topo2 .cur{display:none}@media(max-width:439px){.topo2 .lon{display:none}.topo2 .cur{display:inline}}@media(max-width:379px){.topo2 .cur{display:none}#aevtopo{padding-inline:14px}}
 #capa .barra .b{background:rgba(255,255,255,.2);color:inherit}
 .quentes #capa .barra .b,.doce #capa .barra .b,.laranja #capa .barra .b{background:rgba(255,255,255,.42)}
 #capa .g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(16px,4vw,56px);align-items:center;padding-block:clamp(14px,3vw,30px) clamp(26px,4vw,46px)}
@@ -125,9 +125,12 @@ ol i{border-color:transparent!important;background:var(--palco);color:var(--tx)}
 #nota{background:var(--limao);color:#231a08;border-radius:18px;padding:18px 20px;margin:30px 0 0;white-space:pre-line}
 .rodape{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:30px}
 #est{color:var(--soft);font-size:14px;margin:20px 0 0}
+.emev{margin:-8px 0 26px;font-weight:600}.emev a{color:var(--link);text-underline-offset:3px}
+#devento .esc small{display:block;color:var(--soft);font-size:13px;font-weight:400}#devento details{margin-top:12px}#devento summary{cursor:pointer;font-weight:700;color:var(--soft);min-height:44px;display:flex;align-items:center}
+#enome{margin:-6px 0 14px;color:var(--soft);font-weight:600}#emult{margin:0;color:var(--soft);font-size:14px}#enovo{justify-self:start;margin-top:14px}
 @media(max-width:719px){#capa .g{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:4px}#capa .capa{order:-1;justify-self:center;width:min(74vw,310px)}.duas{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header id="capa"><div class="in"><div class="barra"><a class="b" id="voltar" href="#entradas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Voltar</span></a><button class="b" id="editar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></svg>Alterar</button></div><div class="g" id="capag"></div></div></header>
+<header id="capa"><div class="in"><div class="barra"><a class="b" id="voltar" href="#entradas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Voltar</span></a><div class="topo2"><button class="b" id="aevtopo" type="button" aria-label="Juntar a evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.500h16v13H4zM4 10.500h16M8.500 4v4M15.500 4v4M12 13v5M9.500 15.500h5"/></svg><span class="lon">Juntar a evento</span><span class="cur">Juntar</span></button><button class="b" id="editar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></svg>Alterar</button></div></div><div class="g" id="capag"></div></div></header>
 <main class="in" id="corpo"></main>
 </div>
 
@@ -271,6 +274,9 @@ dialog fieldset{border:0;margin:0;padding:0}
 <dialog id="dmover" aria-labelledby="dvt"><form id="fv" novalidate><h2 id="dvt">Mover receitas</h2><div class="esc" id="vl"></div><div class="sel" id="vsel"></div>
   <p class="derro" id="verro" role="alert" hidden></p>
   <div class="acoes"><button class="b" type="button" id="vcancelar">Cancelar</button><button class="b forte" id="vmover">Mover</button></div></form></dialog>
+<dialog id="devento" aria-labelledby="det"><form id="fe" novalidate><h2 id="det">Juntar a um evento</h2><p id="enome"></p><div class="esc" id="el"></div><p id="emult" hidden></p>
+  <button class="b" type="button" id="enovo">+ Novo evento com esta receita</button>
+  <div class="acoes"><button class="b" type="button" id="ecancelar">Cancelar</button><button class="b forte" id="eguardar">Guardar</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="supabase.js"></script>
 
@@ -464,9 +470,9 @@ function ficha(){
   const passos=arr(r.passos).map((x,n)=>{const k=r.id+'|p'+n;return`<li><label><input type="checkbox" id="${esc(k)}" ${riscos.has(k)?'checked':''}><i>${n+1}</i><span>${esc(x)}</span></label></li>`}).join('');
   const est=[r.tempo,r.doses,...arr(r.ingredientes)].some(x=>/\*/.test(x||'')),link=/^https:\/\//.test(r.link||'');
   $('#corpo').innerHTML=`<div class="factos">${r.tempo?`<div><small>Tempo de preparação</small><strong>${esc(r.tempo)}</strong></div>`:''}${r.doses?`<div><small>Doses</small><strong>${esc(escala(String(r.doses),mult))}</strong></div>`:''}<div class="vezes" role="group" aria-label="Ajustar quantidades">${[...new Set([.5,1,2,3,mult])].sort((a,b)=>a-b).map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===mult}">${num(m)}×</button>`).join('')}</div></div>
-  <div class="duas"><section><h2>Ingredientes</h2>${h||'<p>Sem ingredientes.</p>'}</section><section><h2>Preparação</h2><ol>${passos}</ol>${r.nota?`<p id="nota">${esc(r.nota)}</p>`:''}</section></div>
+  ${emEventos(r)}<div class="duas"><section><h2>Ingredientes</h2>${h||'<p>Sem ingredientes.</p>'}</section><section><h2>Preparação</h2><ol>${passos}</ol>${r.nota?`<p id="nota">${esc(r.nota)}</p>`:''}</section></div>
   ${est?'<p id="est">* Estimativa. A receita original não o indica.</p>':''}
-  <div class="rodape"><button type="button" class="b" id="alterar">Alterar receita</button><button type="button" class="b" id="mover">Mover</button><button type="button" class="b" id="copiar">Copiar ingredientes</button><button type="button" class="b" id="limpar" ${temRiscos()?'':'hidden'}>Limpar riscos</button>${link?`<a class="b" href="${esc(r.link)}" target="_blank" rel="noopener">Ver original${r.fonte?' de '+esc(r.fonte):''}</a>`:r.fonte?`<span>${esc(r.fonte)}</span>`:''}</div>`;
+  <div class="rodape"><button type="button" class="b forte" id="aevento">Juntar a evento</button><button type="button" class="b" id="alterar">Alterar receita</button><button type="button" class="b" id="mover">Mover</button><button type="button" class="b" id="copiar">Copiar ingredientes</button><button type="button" class="b" id="limpar" ${temRiscos()?'':'hidden'}>Limpar riscos</button>${link?`<a class="b" href="${esc(r.link)}" target="_blank" rel="noopener">Ver original${r.fonte?' de '+esc(r.fonte):''}</a>`:r.fonte?`<span>${esc(r.fonte)}</span>`:''}</div>`;
 }
 
 /* ---------- lista de compras: soma os ingredientes das receitas ---------- */
@@ -521,6 +527,8 @@ const dt=s=>{const[a,m,d]=String(s||'').split('-').map(Number);return new Date(a
 const fd=(s,o)=>dt(s).toLocaleDateString('pt-PT',o).replace('.','');
 const ordM=()=>[...menus.values()].sort((a,b)=>String(a.data).localeCompare(b.data)||MOM.indexOf(a.momento)-MOM.indexOf(b.momento)||(a.criada||0)-(b.criada||0));
 const nomeM=m=>m.nome||m.momento||'Refeição';
+const rotM=m=>{const w=fd(m.data,{weekday:'short'});return w[0].toUpperCase()+w.slice(1)+' '+dt(m.data).getDate()+' '+fd(m.data,{month:'short'})+' · '+nomeM(m)};
+const emEventos=r=>{const h=hoje(),ev=ordM().filter(m=>m.data>=h&&m.receitas.some(x=>x.id===r.id));return ev.length?`<p class="emev">${ev.length===1?'No evento':'Nos eventos'} ${ev.map(m=>`<a href="#m-${esc(m.id)}">${esc(rotM(m))}</a>`).join(', ')}</p>`:''};
 const dataLonga=s=>{const t=fd(s,{weekday:'long',day:'numeric',month:'long',...(dt(s).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});return t[0].toUpperCase()+t.slice(1)};
 const limpaM=(id,d)=>({momento:'Jantar',nome:'',pessoas:'',criada:0,...d,id,data:/^\d{4}-\d\d-\d\d$/.test(d?.data)?d.data:hoje(),receitas:(Array.isArray(d?.receitas)?d.receitas:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),x:+x.x>0?+x.x:1,nome:String(x.nome||'')})),extra:(Array.isArray(d?.extra)?d.extra:[]).filter(x=>x&&x.id),tenho:d?.tenho||{},comprado:d?.comprado||{}});
 function cartaoM(m,antes){const n=m.receitas.length,f=faltam(m),tot=compras(m).filter(i=>!i.tenho).length;
@@ -571,22 +579,43 @@ $('#mcorpo').addEventListener('click',async e=>{const b=e.target.closest('[data-
     try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('Lista copiada')}}catch(x){if(x?.name!=='AbortError')toast('Não foi possível enviar a lista')}}
 });
 
-const dm=$('#dmenu');let mId=null,mSel=new Set();
+const dm=$('#dmenu');let mId=null,mSel=new Set(),mVolta=null;
 $('#mmom').innerHTML=MOM.map((n,i)=>`<label><input type="radio" name="mom" id="mo-${i}" value="${n}"><span>${n}</span></label>`).join('');
 const listaEsc=(q,sel)=>ramos([...recs.values()].filter(r=>!q||norm(r.nome).includes(q))).map(z=>`<h3>${esc(z.t)}</h3>`+z.a.map(r=>`<label><input type="checkbox" value="${esc(r.id)}" ${sel.has(r.id)?'checked':''}><span>${esc(r.nome)}</span></label>`).join('')).join('');
 function escolhas(){const q=norm($('#mq').value.trim()),h=listaEsc(q,mSel);
   $('#esc').innerHTML=h||`<p style="margin:8px 0">${q?'Nenhuma receita com esse nome.':'Ainda não há receitas.'}</p>`}
 const conta=()=>$('#mconta').textContent=mSel.size?'· '+mSel.size+(mSel.size===1?' escolhida':' escolhidas'):'';
 $('#esc').addEventListener('change',e=>{mSel[e.target.checked?'add':'delete'](e.target.value);conta()});$('#mq').addEventListener('input',escolhas);
-function abrirMenu(m){mId=m?.id||null;mSel=new Set((m?.receitas||[]).map(x=>x.id));$('#mdt').textContent=m?'Alterar evento':'Novo evento';$('#mdata').value=m?.data||hoje();$('#mo-'+Math.max(0,MOM.indexOf(m?.momento||'Jantar'))).checked=true;$('#mnome').value=m?.nome||'';$('#mpess').value=m?.pessoas||'';$('#mq').value='';$('#mq').hidden=recs.size<12;$('#mapagar').hidden=!m;$('#merro').hidden=true;escolhas();conta();dm.showModal();dm.scrollTop=0}
+function abrirMenu(m,pre){mId=m?.id||null;mVolta=pre||null;mSel=new Set(pre?[pre]:(m?.receitas||[]).map(x=>x.id));$('#mdt').textContent=m?'Alterar evento':'Novo evento';$('#mdata').value=m?.data||hoje();$('#mo-'+Math.max(0,MOM.indexOf(m?.momento||'Jantar'))).checked=true;$('#mnome').value=m?.nome||'';$('#mpess').value=m?.pessoas||'';$('#mq').value='';$('#mq').hidden=recs.size<12;$('#mapagar').hidden=!m;$('#merro').hidden=true;escolhas();conta();dm.showModal();dm.scrollTop=0}
 $('#meditar').onclick=()=>abrirMenu(menus.get(menuAb));$('#mcancelar').onclick=()=>dm.close();
 const merro=t=>{$('#merro').textContent=t;$('#merro').hidden=false;$('#merro').scrollIntoView({block:'nearest'})};
 $('#fm').addEventListener('submit',e=>{e.preventDefault();if(!eu){merro('Ainda sem sessão iniciada.');return}const data=$('#mdata').value;if(!data){merro('Falta a data.');return}
   const v=mId&&menus.get(mId),id=mId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),antes=v?.receitas||[];
-  const receitas=[...antes.filter(x=>mSel.has(x.id)),...[...mSel].filter(i=>!antes.some(x=>x.id===i)&&recs.has(i)).map(i=>({id:i,x:1,nome:recs.get(i).nome}))];
+  const receitas=[...antes.filter(x=>mSel.has(x.id)),...[...mSel].filter(i=>!antes.some(x=>x.id===i)&&recs.has(i)).map(i=>({id:i,x:i===mVolta?xDe():1,nome:recs.get(i).nome}))];
   gravaMenu(limpaM(id,{...(v||{criada:Date.now()}),data,momento:$('[name=mom]:checked').value,nome:$('#mnome').value.trim(),pessoas:$('#mpess').value.trim(),receitas}));
-  dm.close();if(location.hash==='#m-'+id){rota()}else location.hash='m-'+id});
+  dm.close();if(mVolta&&aberta===mVolta&&mSel.has(mVolta)){ficha();fotos();toast('Evento criado com esta receita','Ver evento',()=>location.hash='m-'+id)}else if(location.hash==='#m-'+id){rota()}else location.hash='m-'+id;mVolta=null});
 $('#mapagar').onclick=async()=>{const m=menus.get(mId);if(!m)return;try{if(aEmpurrar)await aEmpurrar;falha(await sb.from('menus').delete().eq('id',m.id));menus.delete(m.id);sujos.delete(m.id);guardaMenus();dm.close();location.hash='menus';toast('Evento apagado','Anular',()=>{gravaMenu(m);location.hash='m-'+m.id})}catch{merro('Só é possível apagar com internet. Tenta outra vez.')}};
+
+/* ---------- juntar uma receita a eventos ---------- */
+const de=$('#devento'),xDe=()=>X.includes(mult)?mult:1;
+function abrirEvento(id){const r=recs.get(id);if(!r)return;if(!eu){toast('Ainda sem sessão iniciada.');return}
+  const h=hoje(),t=ordM(),prox=t.filter(m=>m.data>=h),ant=t.filter(m=>m.data<h).reverse();
+  const lab=m=>{const n=m.receitas.length,tem=m.receitas.some(x=>x.id===id);return`<label><input type="checkbox" value="${esc(m.id)}" ${tem?'checked':''}><span>${esc(rotM(m))}<small>${tem?'Já tem esta receita':n?n+(n===1?' receita':' receitas'):'Ainda sem receitas'}</small></span></label>`};
+  $('#enome').textContent=r.nome;
+  $('#el').innerHTML=t.length?(prox.length?'<h3>Próximos</h3>'+prox.map(lab).join(''):'<p style="margin:4px 0">Não há eventos marcados para os próximos dias.</p>')+(ant.length?`<details><summary>Anteriores (${ant.length})</summary>${ant.map(lab).join('')}</details>`:''):'<p style="margin:4px 0">Ainda não há eventos. Cria o primeiro já com esta receita.</p>';
+  $('#emult').hidden=xDe()===1;$('#emult').textContent=`Entra nos eventos com as quantidades a ${num(xDe())}×, como está na receita.`;
+  $('#eguardar').hidden=!t.length;de.showModal();de.scrollTop=0}
+$('#ecancelar').onclick=()=>de.close();
+$('#enovo').onclick=()=>{const id=aberta;de.close();abrirMenu(null,id)};
+$('#fe').addEventListener('submit',e=>{e.preventDefault();const id=aberta,r=recs.get(id);if(!r){de.close();return}
+  const quer=new Set([...$('#el').querySelectorAll('input:checked')].map(i=>i.value)),juntou=[],tirou=[];
+  for(const m of [...menus.values()]){const tem=m.receitas.some(x=>x.id===id);if(tem===quer.has(m.id))continue;const n=structuredClone(m);
+    if(!tem){n.receitas.push({id,x:xDe(),nome:r.nome});juntou.push(n)}else{n.receitas=n.receitas.filter(x=>x.id!==id);tirou.push(n)}gravaMenu(n)}
+  de.close();if(!juntou.length&&!tirou.length)return;ficha();fotos();
+  const pl=(k,a,b)=>k+(k===1?a:b);
+  const msg=juntou.length===1&&!tirou.length?'Juntada a '+nomeM(juntou[0]):[juntou.length&&'juntada a '+pl(juntou.length,' evento',' eventos'),tirou.length&&'retirada de '+pl(tirou.length,' evento',' eventos')].filter(Boolean).join(', ');
+  const um=juntou.length===1&&!tirou.length?juntou[0].id:null;
+  toast(msg[0].toUpperCase()+msg.slice(1),um?'Ver evento':null,()=>location.hash='m-'+um)});
 
 /* ---------- organizar secções ---------- */
 async function gravaSec(c){falha(await sb.from('receitas_config').upsert({email:eu.email.toLowerCase(),data:{seccoes:c},updated_at:new Date().toISOString()}));SEC=limpaSec(c);poe('sec.'+eu.id,SEC)}
@@ -658,11 +687,12 @@ $('#q').addEventListener('input',()=>{lista();fotos()});
 $('#grupos').addEventListener('click',e=>{if(e.target.closest('[data-org]')){abrirSec();return}const ir=e.target.closest('[data-ir]');if(ir){document.getElementById(ir.dataset.ir)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
   const b=e.target.closest('.mais');if(b?.dataset.menu)abrirMenu();else if(b)abrir(null,{seccao:b.dataset.ns,temp:b.dataset.ng,pasta:b.dataset.np||''})});
 $('#nova').onclick=()=>sec==='menus'&&!$('#q').value.trim()?abrirMenu():abrir(null,{seccao:sec==='menus'?SEC[0].id:sec});
-$('#editar').onclick=()=>abrir(aberta,recs.get(aberta));
+$('#editar').onclick=()=>abrir(aberta,recs.get(aberta));$('#aevtopo').onclick=()=>abrirEvento(aberta);
 $('#corpo').addEventListener('change',e=>{if(e.target.type==='checkbox'){riscos[e.target.checked?'add':'delete'](e.target.id);$('#limpar').hidden=!temRiscos();guardaUso()}});
 const temRiscos=()=>[...riscos].some(k=>k.startsWith(aberta+'|'));
 $('#corpo').addEventListener('click',async e=>{
   const m=e.target.closest('[data-m]');if(m){mult=+m.dataset.m;ficha();fotos();guardaUso();$(`[data-m="${mult}"]`)?.focus({preventScroll:true});return}
+  if(e.target.closest('#aevento')){abrirEvento(aberta);return}
   if(e.target.closest('#mover')){abrirMover(aberta);return}
   if(e.target.closest('#alterar')){abrir(aberta,recs.get(aberta));return}
   if(e.target.closest('#limpar')){for(const k of [...riscos])if(k.startsWith(aberta+'|'))riscos.delete(k);guardaUso();ficha();fotos();return}
@@ -763,7 +793,7 @@ function liga(u){
   rota();busca();
   canal=sb.channel('receitas').on('postgres_changes',{event:'*',schema:'public',table:'receitas'},buscaJa).on('postgres_changes',{event:'*',schema:'public',table:'menus'},buscaJa).on('postgres_changes',{event:'*',schema:'public',table:'receitas_config'},buscaJa).subscribe();
 }
-function desliga(){if(eu){poe('copia.'+eu.id,null);poe('sec.'+eu.id,null);if(!sujos.size)poe('menus.'+eu.id,null)}menus=new Map();sujos=new Map();menuAb=vemDe=null;semRede=false;SEC=SEC0;[dm,ds,dv].forEach(d=>d.open&&d.close());poe('uso',null);try{caches.delete(CF)}catch{}if(canal)sb.removeChannel(canal);canal=col=assets=eu=null;recs=new Map();riscos.clear();urls.clear();carregou=false;tr++;if(dlg.open)dlg.close();if($('#dconta').open)$('#dconta').close();rota()}
+function desliga(){if(eu){poe('copia.'+eu.id,null);poe('sec.'+eu.id,null);if(!sujos.size)poe('menus.'+eu.id,null)}menus=new Map();sujos=new Map();menuAb=vemDe=null;semRede=false;SEC=SEC0;[dm,ds,dv,de].forEach(d=>d.open&&d.close());poe('uso',null);try{caches.delete(CF)}catch{}if(canal)sb.removeChannel(canal);canal=col=assets=eu=null;recs=new Map();riscos.clear();urls.clear();carregou=false;tr++;if(dlg.open)dlg.close();if($('#dconta').open)$('#dconta').close();rota()}
 
 const amsg=t=>{$('#amsg').hidden=!t;$('#amsg').textContent=t||''};
 function entrada(m){modo=m;const n=m==='nova';$('#auth').hidden=false;if(!$('#aprato').innerHTML)$('#aprato').innerHTML=prato({id:'entrada',nome:'burrata',ingredientes:['tomate cherry','manjericão','azeite']});
