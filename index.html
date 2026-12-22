@@ -103,6 +103,13 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #capa .desc{margin:0;font-size:17px;max-width:54ch}
 #capa .capa{max-width:430px;width:100%;justify-self:end}
 #capa .capa img{border-radius:22px;aspect-ratio:1}
+#capa .vid{position:relative;border:0;padding:0;background:none;cursor:pointer;display:block;border-radius:22px}#capa .vid:focus-visible{outline:3px solid var(--limao);outline-offset:4px}
+#capa .play{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(20,8,5,.62);color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px);transition:transform .2s}#capa .play svg{width:34px;height:34px;margin-left:4px}#capa .vid:hover .play{transform:scale(1.08)}
+.rodape .ic{width:18px;height:18px;margin-right:2px}
+#dvideo{width:min(460px,100%)}#dvideo.yt{width:min(900px,100%)}#dvideo .vin{padding:18px 18px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+#dvideo .vcab{display:flex;align-items:center;gap:12px}#dvideo h2{font-size:22px;flex:1;min-width:0}
+#vbox iframe{display:block;width:100%;border:0;border-radius:14px;background:#fff}#dvideo.yt #vbox iframe{aspect-ratio:16/9;height:auto;background:#000}
+#dvideo .vnota{margin:0;color:var(--soft);font-size:14px}#dvideo .vnota a{color:var(--link)}
 #corpo{padding-top:26px;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .factos{display:flex;flex-wrap:wrap;gap:16px 44px;align-items:flex-end;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:28px}
 .factos small{display:block;font-size:14px;color:var(--soft);margin-bottom:2px}
@@ -277,6 +284,7 @@ dialog fieldset{border:0;margin:0;padding:0}
 <dialog id="devento" aria-labelledby="det"><form id="fe" novalidate><h2 id="det">Juntar a um evento</h2><p id="enome"></p><div class="esc" id="el"></div><p id="emult" hidden></p>
   <button class="b" type="button" id="enovo">+ Novo evento com esta receita</button>
   <div class="acoes"><button class="b" type="button" id="ecancelar">Cancelar</button><button class="b forte" id="eguardar">Guardar</button></div></form></dialog>
+<dialog id="dvideo" aria-labelledby="dvn"><div class="vin"><div class="vcab"><h2 id="dvn">Vídeo</h2><button class="b" type="button" id="vfechar">Fechar</button></div><div id="vbox"></div><p class="vnota">Se o vídeo não abrir aqui, <a id="vorig" href="#" target="_blank" rel="noopener">vê-o no original</a>.</p></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="supabase.js"></script>
 
@@ -462,7 +470,8 @@ function lista(){
 function ficha(){
   const r=recs.get(aberta);if(!r)return;
   $('#ficha').className=cls(r);const vm=vemDe&&menus.get(vemDe);$('#voltar').href='#'+(vm?'m-'+vm.id:secOf(r).id);$('#voltar span').textContent=vm?'Evento':secOf(r).n;
-  $('#capag').innerHTML=`<div><p class="onde">${esc(onde(r))}</p><h1>${esc(r.nome)}</h1><p class="desc">${esc(r.descricao)}</p></div><div class="capa">${imagem(r)}</div>`;
+  const vid=videoDe(r.link);
+  $('#capag').innerHTML=`<div><p class="onde">${esc(onde(r))}</p><h1>${esc(r.nome)}</h1><p class="desc">${esc(r.descricao)}</p></div>${vid?`<button type="button" class="capa vid" id="vercapa" aria-label="Ver o vídeo">${imagem(r)}<span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" fill="currentColor"/></svg></span></button>`:`<div class="capa">${imagem(r)}</div>`}`;
   let i=0,ul=false,h='';
   for(const x of arr(r.ingredientes)){if(/:\s*$/.test(x)){h+=(ul?'</ul>':'')+`<h3>${esc(x.replace(/:\s*$/,''))}</h3>`;ul=false;continue}
     if(!ul){h+='<ul>';ul=true}const k=r.id+'|i'+i++;h+=`<li><label><input type="checkbox" id="${esc(k)}" ${riscos.has(k)?'checked':''}><i></i><span>${esc(escala(x,mult))}</span></label></li>`}
@@ -472,7 +481,7 @@ function ficha(){
   $('#corpo').innerHTML=`<div class="factos">${r.tempo?`<div><small>Tempo de preparação</small><strong>${esc(r.tempo)}</strong></div>`:''}${r.doses?`<div><small>Doses</small><strong>${esc(escala(String(r.doses),mult))}</strong></div>`:''}<div class="vezes" role="group" aria-label="Ajustar quantidades">${[...new Set([.5,1,2,3,mult])].sort((a,b)=>a-b).map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===mult}">${num(m)}×</button>`).join('')}</div></div>
   ${emEventos(r)}<div class="duas"><section><h2>Ingredientes</h2>${h||'<p>Sem ingredientes.</p>'}</section><section><h2>Preparação</h2><ol>${passos}</ol>${r.nota?`<p id="nota">${esc(r.nota)}</p>`:''}</section></div>
   ${est?'<p id="est">* Estimativa. A receita original não o indica.</p>':''}
-  <div class="rodape"><button type="button" class="b forte" id="aevento">Juntar a evento</button><button type="button" class="b" id="alterar">Alterar receita</button><button type="button" class="b" id="mover">Mover</button><button type="button" class="b" id="copiar">Copiar ingredientes</button><button type="button" class="b" id="limpar" ${temRiscos()?'':'hidden'}>Limpar riscos</button>${link?`<a class="b" href="${esc(r.link)}" target="_blank" rel="noopener">Ver original${r.fonte?' de '+esc(r.fonte):''}</a>`:r.fonte?`<span>${esc(r.fonte)}</span>`:''}</div>`;
+  <div class="rodape">${vid?`<button type="button" class="b" id="vervideo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" fill="currentColor"/></svg>Ver vídeo</button>`:''}<button type="button" class="b forte" id="aevento">Juntar a evento</button><button type="button" class="b" id="alterar">Alterar receita</button><button type="button" class="b" id="mover">Mover</button><button type="button" class="b" id="copiar">Copiar ingredientes</button><button type="button" class="b" id="limpar" ${temRiscos()?'':'hidden'}>Limpar riscos</button>${link?`<a class="b" href="${esc(r.link)}" target="_blank" rel="noopener">Ver original${r.fonte?' de '+esc(r.fonte):''}</a>`:r.fonte?`<span>${esc(r.fonte)}</span>`:''}</div>`;
 }
 
 /* ---------- lista de compras: soma os ingredientes das receitas ---------- */
@@ -596,6 +605,23 @@ $('#fm').addEventListener('submit',e=>{e.preventDefault();if(!eu){merro('Ainda s
   dm.close();if(mVolta&&aberta===mVolta&&mSel.has(mVolta)){ficha();fotos();toast('Evento criado com esta receita','Ver evento',()=>location.hash='m-'+id)}else if(location.hash==='#m-'+id){rota()}else location.hash='m-'+id;mVolta=null});
 $('#mapagar').onclick=async()=>{const m=menus.get(mId);if(!m)return;try{if(aEmpurrar)await aEmpurrar;falha(await sb.from('menus').delete().eq('id',m.id));menus.delete(m.id);sujos.delete(m.id);guardaMenus();dm.close();location.hash='menus';toast('Evento apagado','Anular',()=>{gravaMenu(m);location.hash='m-'+m.id})}catch{merro('Só é possível apagar com internet. Tenta outra vez.')}};
 
+/* ---------- ver o vídeo da receita dentro da app (leitor oficial do Instagram ou do YouTube) ---------- */
+function videoDe(l){l=String(l||'');let m=l.match(/^https:\/\/(?:www\.)?instagram\.com\/(reels?|p|tv)\/([\w-]{5,})/);
+  if(m)return{k:'ig',src:`https://www.instagram.com/${m[1]==='p'?'p':'reel'}/${m[2]}/embed/`,nome:'Instagram'};
+  m=l.match(/^https:\/\/(?:(?:www|m)\.youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+  if(m)return{k:'yt',src:`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1`,nome:'YouTube'};return null}
+const dvid=$('#dvideo');
+function abrirVideo(id){const r=recs.get(id),v=r&&videoDe(r.link);if(!v)return;
+  if(!navigator.onLine){toast('Para ver o vídeo é preciso internet.');return}
+  dvid.className=v.k;$('#dvn').textContent=r.nome;$('#vorig').href=r.link;$('#vorig').textContent='vê-o no '+v.nome;
+  const f=document.createElement('iframe');f.src=v.src;f.title='Vídeo: '+r.nome;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+  if(v.k==='ig')f.style.height='640px';$('#vbox').replaceChildren(f);dvid.showModal();dvid.scrollTop=0}
+$('#vfechar').onclick=()=>dvid.close();
+dvid.addEventListener('close',()=>$('#vbox').replaceChildren());
+dvid.addEventListener('click',e=>{if(e.target===dvid)dvid.close()});
+addEventListener('message',e=>{if(e.origin!=='https://www.instagram.com'||!dvid.open)return;let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch{return}
+  const h=+d?.details?.height;if(d?.type==='MEASURE'&&h>100&&h<3000){const f=$('#vbox iframe');if(f)f.style.height=Math.round(h)+'px'}});
+
 /* ---------- juntar uma receita a eventos ---------- */
 const de=$('#devento'),xDe=()=>X.includes(mult)?mult:1;
 function abrirEvento(id){const r=recs.get(id);if(!r)return;if(!eu){toast('Ainda sem sessão iniciada.');return}
@@ -687,12 +713,13 @@ $('#q').addEventListener('input',()=>{lista();fotos()});
 $('#grupos').addEventListener('click',e=>{if(e.target.closest('[data-org]')){abrirSec();return}const ir=e.target.closest('[data-ir]');if(ir){document.getElementById(ir.dataset.ir)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
   const b=e.target.closest('.mais');if(b?.dataset.menu)abrirMenu();else if(b)abrir(null,{seccao:b.dataset.ns,temp:b.dataset.ng,pasta:b.dataset.np||''})});
 $('#nova').onclick=()=>sec==='menus'&&!$('#q').value.trim()?abrirMenu():abrir(null,{seccao:sec==='menus'?SEC[0].id:sec});
-$('#editar').onclick=()=>abrir(aberta,recs.get(aberta));$('#aevtopo').onclick=()=>abrirEvento(aberta);
+$('#editar').onclick=()=>abrir(aberta,recs.get(aberta));$('#aevtopo').onclick=()=>abrirEvento(aberta);$('#capag').addEventListener('click',e=>{if(e.target.closest('#vercapa'))abrirVideo(aberta)});
 $('#corpo').addEventListener('change',e=>{if(e.target.type==='checkbox'){riscos[e.target.checked?'add':'delete'](e.target.id);$('#limpar').hidden=!temRiscos();guardaUso()}});
 const temRiscos=()=>[...riscos].some(k=>k.startsWith(aberta+'|'));
 $('#corpo').addEventListener('click',async e=>{
   const m=e.target.closest('[data-m]');if(m){mult=+m.dataset.m;ficha();fotos();guardaUso();$(`[data-m="${mult}"]`)?.focus({preventScroll:true});return}
   if(e.target.closest('#aevento')){abrirEvento(aberta);return}
+  if(e.target.closest('#vervideo')){abrirVideo(aberta);return}
   if(e.target.closest('#mover')){abrirMover(aberta);return}
   if(e.target.closest('#alterar')){abrir(aberta,recs.get(aberta));return}
   if(e.target.closest('#limpar')){for(const k of [...riscos])if(k.startsWith(aberta+'|'))riscos.delete(k);guardaUso();ficha();fotos();return}
@@ -793,7 +820,7 @@ function liga(u){
   rota();busca();
   canal=sb.channel('receitas').on('postgres_changes',{event:'*',schema:'public',table:'receitas'},buscaJa).on('postgres_changes',{event:'*',schema:'public',table:'menus'},buscaJa).on('postgres_changes',{event:'*',schema:'public',table:'receitas_config'},buscaJa).subscribe();
 }
-function desliga(){if(eu){poe('copia.'+eu.id,null);poe('sec.'+eu.id,null);if(!sujos.size)poe('menus.'+eu.id,null)}menus=new Map();sujos=new Map();menuAb=vemDe=null;semRede=false;SEC=SEC0;[dm,ds,dv,de].forEach(d=>d.open&&d.close());poe('uso',null);try{caches.delete(CF)}catch{}if(canal)sb.removeChannel(canal);canal=col=assets=eu=null;recs=new Map();riscos.clear();urls.clear();carregou=false;tr++;if(dlg.open)dlg.close();if($('#dconta').open)$('#dconta').close();rota()}
+function desliga(){if(eu){poe('copia.'+eu.id,null);poe('sec.'+eu.id,null);if(!sujos.size)poe('menus.'+eu.id,null)}menus=new Map();sujos=new Map();menuAb=vemDe=null;semRede=false;SEC=SEC0;[dm,ds,dv,de,dvid].forEach(d=>d.open&&d.close());poe('uso',null);try{caches.delete(CF)}catch{}if(canal)sb.removeChannel(canal);canal=col=assets=eu=null;recs=new Map();riscos.clear();urls.clear();carregou=false;tr++;if(dlg.open)dlg.close();if($('#dconta').open)$('#dconta').close();rota()}
 
 const amsg=t=>{$('#amsg').hidden=!t;$('#amsg').textContent=t||''};
 function entrada(m){modo=m;const n=m==='nova';$('#auth').hidden=false;if(!$('#aprato').innerHTML)$('#aprato').innerHTML=prato({id:'entrada',nome:'burrata',ingredientes:['tomate cherry','manjericão','azeite']});
