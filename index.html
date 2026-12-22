@@ -64,6 +64,9 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #lista{padding-top:26px;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .grupo{margin-bottom:38px}
 .grupo>h2{font-size:28px;margin-bottom:14px}.cabg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.cabg h2{font-size:28px}.cabg .b{min-height:40px;font-size:15px;padding:0 16px}
+.pastas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 22px}.pastas::-webkit-scrollbar{display:none}
+.pastas button{flex:none;min-height:42px;border:0;border-radius:21px;background:var(--field);font-weight:600;padding:0 16px;display:flex;gap:7px;align-items:center}.pastas button span{color:var(--soft);font-weight:500}
+.past{margin-bottom:28px;scroll-margin-top:14px}.past>h3{font-size:22px;margin:0 0 12px}
 .menu{--palco:var(--tomate);--tx:#fff}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:18px}
 .r{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line);text-decoration:none;color:inherit}
@@ -252,7 +255,7 @@ dialog fieldset{border:0;margin:0;padding:0}
 <style>
 .sel{display:grid;gap:18px}.sel input[type=text]{margin-top:10px}
 .sx{border-radius:18px;background:var(--field);padding:12px;display:grid;gap:8px}.sx+.sx{margin-top:12px}
-.sr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;align-items:center}.sr.f{margin-left:22px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;align-items:center}.sr.f{margin-left:22px}.sr.g{margin-left:44px}.sx .junta.g{margin-left:44px;margin-top:-6px}
 #dsec .sr input{background:var(--bg);min-height:46px}.sx>.sr:first-child input{font-weight:700}
 .sr button{width:40px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center}.sr button:disabled{opacity:.25}.sr svg{width:20px;height:20px}
 .sx .junta{justify-self:start;margin-left:22px;border:0;background:none;font-weight:600;min-height:44px;padding:0 4px;color:var(--link)}
@@ -277,15 +280,19 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const arr=v=>Array.isArray(v)?v.map(String):[];
-const FQ=()=>[{id:'frias',n:'Frias'},{id:'quentes',n:'Quentes'}],SEC0=[{id:'entradas',n:'Entradas',sub:FQ()},{id:'refeicao',n:'Refeição',sub:FQ()},{id:'sobremesas',n:'Sobremesas',sub:[]}];
+const FQ=()=>[{id:'frias',n:'Frias',sub:[]},{id:'quentes',n:'Quentes',sub:[]}],SEC0=[{id:'entradas',n:'Entradas',sub:FQ()},{id:'refeicao',n:'Refeição',sub:FQ()},{id:'sobremesas',n:'Sobremesas',sub:[]}];
 let SEC=SEC0;
 const nomeS=v=>String(v).trim().replace(/\s+/g,' ').slice(0,40);
-const limpaSec=a=>{const v=(Array.isArray(a)?a:[]).filter(x=>x&&x.id&&x.n).map(x=>({id:String(x.id),n:nomeS(x.n),sub:(Array.isArray(x.sub)?x.sub:[]).filter(y=>y&&y.id&&y.n).map(y=>({id:String(y.id),n:nomeS(y.n)}))}));return v.length?v:SEC0};
+const limpaL=a=>(Array.isArray(a)?a:[]).filter(x=>x&&x.id&&x.n);
+const limpaSec=a=>{const v=limpaL(a).map(x=>({id:String(x.id),n:nomeS(x.n),sub:limpaL(x.sub).map(y=>({id:String(y.id),n:nomeS(y.n),sub:limpaL(y.sub).map(z=>({id:String(z.id),n:nomeS(z.n)}))}))}));return v.length?v:SEC0};
 const secOf=r=>SEC.find(x=>x.id===r.seccao)||SEC[0];
 const subOf=r=>SEC.find(x=>x.id===r.seccao)?.sub.find(x=>x.id===r.temp)||null;
 const corDe=(a,b)=>b==='frias'||b==='quentes'?b:a==='sobremesas'&&!b?'doce':['azul','laranja','uva','doce'][([...(a+(b||''))].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7)>>>0)%4];
+const pastaOf=r=>subOf(r)?.sub?.find(x=>x.id===r.pasta)||null;
 const cls=r=>corDe(secOf(r).id,subOf(r)?.id||'');
-const onde=r=>secOf(r).n+(subOf(r)?' · '+subOf(r).n:'');
+const onde=r=>secOf(r).n+(subOf(r)?' · '+subOf(r).n:'')+(pastaOf(r)?' · '+pastaOf(r).n:'');
+/* listas para escolher: secção · subsecção · pasta, cada uma com as suas receitas */
+const ramos=todas=>SEC.flatMap(x=>gruposDe(x,todas).flatMap(g=>{const ps=x.sub.find(u=>u.id===g.id)?.sub||[],t=x.n+(g.n?' · '+g.n:'');return ps.length?[...ps.map(q=>({t:t+' · '+q.n,a:g.a.filter(r=>r.pasta===q.id)})),{t,a:g.a.filter(r=>!ps.some(q=>q.id===r.pasta))}]:[{t,a:g.a}]})).filter(z=>z.a.length);
 /* grupos de uma secção: as subsecções e, no fim, o que não estiver em nenhuma */
 const gruposDe=(x,todas)=>[...x.sub,{id:'',n:x.sub.length?'Outras':''}].map(g=>({...g,a:ordem(todas.filter(r=>secOf(r)===x&&(subOf(r)?.id||'')===g.id))}));
 const fotoOk=f=>/^[\w-]+\/[\w.-]+$/.test(f||'');
@@ -412,7 +419,10 @@ function lista(){
   if(sec==='menus'){listaMenus();return}
   const s=SEC.find(x=>x.id===sec)||SEC[0];
   $('#grupos').innerHTML=gruposDe(s,todas).filter(g=>g.id||!s.sub.length||g.a.length).map((g,i)=>{const alvo=`data-ns="${esc(s.id)}" data-ng="${esc(g.id)}"`;
-    return`<section class="grupo"><div class="cabg">${g.n?`<h2>${esc(g.n)}</h2>`:'<span></span>'}${i?'':'<button type="button" class="b" data-org="1">Organizar</button>'}</div><div class="grade">${g.a.map(r=>cartao(r)).join('')}${g.a.length?`<button type="button" class="mais" ${alvo}>${MAIS}Acrescentar receita</button>`:`<button type="button" class="mais vazio ${corDe(s.id,g.id)}" ${alvo}>${prato(null,1)}<div><b>Ainda sem receitas</b><span>Acrescentar a primeira</span></div></button>`}</div></section>`}).join('');
+    const ps=s.sub.find(u=>u.id===g.id)?.sub||[],cab=`<div class="cabg">${g.n?`<h2>${esc(g.n)}</h2>`:'<span></span>'}${i?'':'<button type="button" class="b" data-org="1">Organizar</button>'}</div>`;
+    if(ps.length){const fora=g.a.filter(r=>!ps.some(q=>q.id===r.pasta)),bl=[...ps.map(q=>({q,a:g.a.filter(r=>r.pasta===q.id)})),...(fora.length?[{q:{id:'',n:'Outras'},a:fora}]:[])],ida=q=>'p-'+s.id+'-'+g.id+'-'+(q.id||'outras');
+      return`<section class="grupo">${cab}<nav class="pastas" aria-label="Pastas de ${esc(g.n)}">${bl.map(b=>`<button type="button" data-ir="${esc(ida(b.q))}">${esc(b.q.n)}<span>${b.a.length}</span></button>`).join('')}</nav>${bl.map(b=>`<div class="past" id="${esc(ida(b.q))}"><h3>${esc(b.q.n)}</h3><div class="grade">${b.a.map(r=>cartao(r)).join('')}<button type="button" class="mais" ${alvo} data-np="${esc(b.q.id)}">${MAIS}Acrescentar receita</button></div></div>`).join('')}</section>`}
+    return`<section class="grupo">${cab}<div class="grade">${g.a.map(r=>cartao(r)).join('')}${g.a.length?`<button type="button" class="mais" ${alvo}>${MAIS}Acrescentar receita</button>`:`<button type="button" class="mais vazio ${corDe(s.id,g.id)}" ${alvo}>${prato(null,1)}<div><b>Ainda sem receitas</b><span>Acrescentar a primeira</span></div></button>`}</div></section>`}).join('');
 }
 
 /* ---------- ficha ---------- */
@@ -536,7 +546,7 @@ $('#mcorpo').addEventListener('click',async e=>{const b=e.target.closest('[data-
 
 const dm=$('#dmenu');let mId=null,mSel=new Set();
 $('#mmom').innerHTML=MOM.map((n,i)=>`<label><input type="radio" name="mom" id="mo-${i}" value="${n}"><span>${n}</span></label>`).join('');
-const listaEsc=(q,sel)=>SEC.flatMap(x=>gruposDe(x,[...recs.values()].filter(r=>!q||norm(r.nome).includes(q))).filter(g=>g.a.length).map(g=>`<h3>${esc(x.n+(g.n?' · '+g.n:''))}</h3>`+g.a.map(r=>`<label><input type="checkbox" value="${esc(r.id)}" ${sel.has(r.id)?'checked':''}><span>${esc(r.nome)}</span></label>`).join(''))).join('');
+const listaEsc=(q,sel)=>ramos([...recs.values()].filter(r=>!q||norm(r.nome).includes(q))).map(z=>`<h3>${esc(z.t)}</h3>`+z.a.map(r=>`<label><input type="checkbox" value="${esc(r.id)}" ${sel.has(r.id)?'checked':''}><span>${esc(r.nome)}</span></label>`).join('')).join('');
 function escolhas(){const q=norm($('#mq').value.trim()),h=listaEsc(q,mSel);
   $('#esc').innerHTML=h||`<p style="margin:8px 0">${q?'Nenhuma receita com esse nome.':'Ainda não há receitas.'}</p>`}
 const conta=()=>$('#mconta').textContent=mSel.size?'· '+mSel.size+(mSel.size===1?' escolhida':' escolhidas'):'';
@@ -555,40 +565,46 @@ $('#mapagar').onclick=async()=>{const m=menus.get(mId);if(!m)return;try{if(aEmpu
 async function gravaSec(c){falha(await sb.from('receitas_config').upsert({email:eu.email.toLowerCase(),data:{seccoes:c},updated_at:new Date().toISOString()}));SEC=limpaSec(c);poe('sec.'+eu.id,SEC)}
 const ds=$('#dsec'),dv=$('#dmover'),diz=(el,t)=>{$(el).textContent=t;$(el).hidden=!t;if(t)$(el).scrollIntoView({block:'nearest'})};
 let sw=[],mv=[],sai=null;
-const onde2=r=>mv.reduce((l,m)=>l[0]===m.de[0]&&(m.de[1]===null||l[1]===m.de[1])?m.para:l,[r.seccao,r.temp||'']);
-const quantas=(a,b)=>[...recs.values()].filter(r=>{const l=onde2(r);return l[0]===a&&(b===null||l[1]===b)}).length;
+const vai=(l,de)=>l[0]===de[0]&&(de[1]===null||l[1]===de[1])&&(de[2]===null||l[2]===de[2]);
+const onde2=r=>mv.reduce((l,m)=>vai(l,m.de)?m.para:l,[r.seccao,r.temp||'',r.pasta||'']);
+const quantas=(a,b,c)=>[...recs.values()].filter(r=>vai(onde2(r),[a,b,c])).length;
 const IC={cima:'M6 14l6-6 6 6',baixo:'M6 10l6 6 6-6',lixo:'M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13'},ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const irmaos=(i,j)=>j<0?sw:sw[i].sub,lista3=(i,j,k)=>k<0?irmaos(i,j):(sw[i].sub[j].sub=sw[i].sub[j].sub||[]),pos=(i,j,k)=>j<0?i:k<0?j:k,nodo=(i,j,k)=>lista3(i,j,k)[pos(i,j,k)];
+const chave3=(i,j,k)=>[sw[i].id,j<0?null:sw[i].sub[j].id,k<0?null:sw[i].sub[j].sub[k].id];
 function desenhaSec(){
-  const linha=(x,i,j,n)=>{const p=`data-i="${i}" data-j="${j}"`,q=j<0?'secção':'subsecção';return`<div class="sr${j<0?'':' f'}"><input type="text" id="sn-${i}-${j}" ${p} value="${esc(x.n)}" maxlength="40" placeholder="Nome da ${q}" aria-label="Nome da ${q}" autocomplete="off"><button type="button" ${p} data-o="cima" aria-label="Subir ${esc(x.n)}" ${(j<0?i:j)?'':'disabled'}>${ic('cima')}</button><button type="button" ${p} data-o="baixo" aria-label="Descer ${esc(x.n)}" ${(j<0?i:j)<n-1?'':'disabled'}>${ic('baixo')}</button><button type="button" ${p} data-o="lixo" aria-label="Apagar ${esc(x.n)}" ${j<0&&sw.length<2?'disabled':''}>${ic('lixo')}</button></div>${sai&&sai.i===i&&sai.j===j?caixa(x,i,j):''}`};
-  const caixa=(x,i,j)=>{const n=quantas(sw[i].id,j<0?null:x.id),op=sw.flatMap((y,k)=>j<0&&k===i?[]:(z=>z.length?z.map(u=>[y.id,u.id,(y.n||'Nova secção')+' · '+(u.n||'nova')]):[[y.id,'',y.n||'Nova secção']])(y.sub.filter(u=>!(k===i&&u.id===x.id))));
-    return`<div class="sai"><span>${n===1?'Tem 1 receita. Para onde passa?':`Tem ${n} receitas. Para onde passam?`}</span><select id="spara" aria-label="Destino das receitas">${op.map(o=>`<option value="${esc(o[0]+'/'+o[1])}">${esc(o[2])}</option>`).join('')}</select><div><button class="b" type="button" data-o="confirma">Mover e apagar</button><button class="b" type="button" data-o="desiste">Cancelar</button></div></div>`};
-  $('#sl').innerHTML=sw.map((x,i)=>`<div class="sx">${linha(x,i,-1,sw.length)}${x.sub.map((y,j)=>linha(y,i,j,x.sub.length)).join('')}<button type="button" class="junta" data-i="${i}" data-o="sub">+ Subsecção</button></div>`).join('')}
+  const linha=(x,i,j,k)=>{const p=`data-i="${i}" data-j="${j}" data-k="${k}"`,q=j<0?'secção':k<0?'subsecção':'pasta',L=lista3(i,j,k),n=pos(i,j,k);return`<div class="sr${j<0?'':k<0?' f':' g'}"><input type="text" id="sn-${i}-${j}-${k}" ${p} value="${esc(x.n)}" maxlength="40" placeholder="Nome da ${q}" aria-label="Nome da ${q}" autocomplete="off"><button type="button" ${p} data-o="cima" aria-label="Subir ${esc(x.n)}" ${n?'':'disabled'}>${ic('cima')}</button><button type="button" ${p} data-o="baixo" aria-label="Descer ${esc(x.n)}" ${n<L.length-1?'':'disabled'}>${ic('baixo')}</button><button type="button" ${p} data-o="lixo" aria-label="Apagar ${esc(x.n)}" ${j<0&&sw.length<2?'disabled':''}>${ic('lixo')}</button></div>${sai&&sai.i===i&&sai.j===j&&sai.k===k?caixa(i,j,k):''}`};
+  const caixa=(i,j,k)=>{const n=quantas(...chave3(i,j,k)),op=[];
+    sw.forEach((y,a)=>{if(j<0&&a===i)return;const us=y.sub.filter((u,b)=>!(a===i&&b===j&&k<0)),sn=y.n||'Nova secção';if(!us.length){op.push([y.id,'','',sn]);return}
+      us.forEach(u=>{const t=sn+' · '+(u.n||'nova');op.push([y.id,u.id,'',t]);(u.sub||[]).forEach((w,c)=>{if(!(a===i&&u===sw[i].sub[j]&&c===k))op.push([y.id,u.id,w.id,t+' · '+(w.n||'nova')])})})});
+    return`<div class="sai"><span>${n===1?'Tem 1 receita. Para onde passa?':`Tem ${n} receitas. Para onde passam?`}</span><select id="spara" aria-label="Destino das receitas">${op.map(o=>`<option value="${esc(o.slice(0,3).join('/'))}">${esc(o[3])}</option>`).join('')}</select><div><button class="b" type="button" data-o="confirma">Mover e apagar</button><button class="b" type="button" data-o="desiste">Cancelar</button></div></div>`};
+  $('#sl').innerHTML=sw.map((x,i)=>`<div class="sx">${linha(x,i,-1,-1)}${x.sub.map((y,j)=>linha(y,i,j,-1)+(y.sub||[]).map((w,k)=>linha(w,i,j,k)).join('')+`<button type="button" class="junta g" data-i="${i}" data-j="${j}" data-o="pasta">+ Pasta</button>`).join('')}<button type="button" class="junta" data-i="${i}" data-o="sub">+ Subsecção</button></div>`).join('')}
 function abrirSec(){sw=structuredClone(SEC);mv=[];sai=null;diz('#serro','');desenhaSec();ds.showModal();ds.scrollTop=0}
-$('#sl').addEventListener('input',e=>{const{i,j}=e.target.dataset;if(i==null)return;(+j<0?sw[i]:sw[i].sub[j]).n=e.target.value});
-$('#sl').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o,i=+b.dataset.i,j=+(b.dataset.j??-1),L=j<0?sw:sw[i]?.sub,k=j<0?i:j;let foco='';
-  if(o==='cima'||o==='baixo'){const d=k+(o==='cima'?-1:1);[L[k],L[d]]=[L[d],L[k]];sai=null;foco=`[data-o=${o}][data-i="${j<0?d:i}"][data-j="${j<0?-1:d}"]`}
-  if(o==='sub'){sw[i].sub.push({id:novoId(),n:''});foco=`#sn-${i}-${sw[i].sub.length-1}`}
-  if(o==='lixo'){if(quantas(sw[i].id,j<0?null:sw[i].sub[j].id)){sai={i,j};foco='#spara'}else{L.splice(k,1);sai=null}}
+$('#sl').addEventListener('input',e=>{const{i,j,k}=e.target.dataset;if(i==null)return;nodo(+i,+j,+k).n=e.target.value});
+$('#sl').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o,i=+b.dataset.i,j=+(b.dataset.j??-1),k=+(b.dataset.k??-1);let foco='';
+  if(o==='cima'||o==='baixo'){const L=lista3(i,j,k),p=pos(i,j,k),d=p+(o==='cima'?-1:1);[L[p],L[d]]=[L[d],L[p]];sai=null;const[a,c,z]=j<0?[d,-1,-1]:k<0?[i,d,-1]:[i,j,d];foco=`[data-o=${o}][data-i="${a}"][data-j="${c}"][data-k="${z}"]`}
+  if(o==='sub'){sw[i].sub.push({id:novoId(),n:'',sub:[]});foco=`#sn-${i}-${sw[i].sub.length-1}--1`}
+  if(o==='pasta'){const L=lista3(i,j,0);L.push({id:novoId(),n:''});foco=`#sn-${i}-${j}-${L.length-1}`}
+  if(o==='lixo'){if(quantas(...chave3(i,j,k))){sai={i,j,k};foco='#spara'}else{lista3(i,j,k).splice(pos(i,j,k),1);sai=null}}
   if(o==='desiste')sai=null;
-  if(o==='confirma'){const{i:a,j:c}=sai,v=$('#spara').value,p=v.lastIndexOf('/');mv.push({de:[sw[a].id,c<0?null:sw[a].sub[c].id],para:[v.slice(0,p),v.slice(p+1)]});(c<0?sw:sw[a].sub).splice(c<0?a:c,1);sai=null}
+  if(o==='confirma'){const{i:a,j:c,k:z}=sai;mv.push({de:chave3(a,c,z),para:$('#spara').value.split('/')});lista3(a,c,z).splice(pos(a,c,z),1);sai=null}
   desenhaSec();if(foco)$(foco)?.focus()});
-$('#snova').onclick=()=>{sw.push({id:novoId(),n:'',sub:[]});sai=null;desenhaSec();$(`#sn-${sw.length-1}--1`).focus()};
+$('#snova').onclick=()=>{sw.push({id:novoId(),n:'',sub:[]});sai=null;desenhaSec();$(`#sn-${sw.length-1}--1--1`).focus()};
 $('#scancelar').onclick=()=>ds.close();
 $('#smover').onclick=()=>{ds.close();abrirMover()};
 const semLiga=()=>!eu?'Ainda sem sessão iniciada.':!navigator.onLine?'Estás sem internet. Tenta outra vez quando tiveres ligação.':'';
 $('#fs').addEventListener('submit',async e=>{e.preventDefault();
-  for(const x of sw){x.n=nomeS(x.n);x.sub.forEach(y=>y.n=nomeS(y.n))}
-  const rep=l=>new Set(l.map(x=>norm(x.n))).size<l.length,er=semLiga()||(sw.some(x=>!x.n||x.sub.some(y=>!y.n))?'Há uma secção ou subsecção sem nome.':rep(sw)?'Há duas secções com o mesmo nome.':sw.some(x=>rep(x.sub))?'Há duas subsecções com o mesmo nome na mesma secção.':'');
+  for(const x of sw){x.n=nomeS(x.n);x.sub.forEach(y=>{y.n=nomeS(y.n);(y.sub=y.sub||[]).forEach(z=>z.n=nomeS(z.n))})}
+  const rep=l=>new Set(l.map(x=>norm(x.n))).size<l.length,er=semLiga()||(sw.some(x=>!x.n||x.sub.some(y=>!y.n||y.sub.some(z=>!z.n)))?'Há uma secção, subsecção ou pasta sem nome.':rep(sw)?'Há duas secções com o mesmo nome.':sw.some(x=>rep(x.sub))?'Há duas subsecções com o mesmo nome na mesma secção.':sw.some(x=>x.sub.some(y=>rep(y.sub)))?'Há duas pastas com o mesmo nome na mesma subsecção.':'');
   if(er){diz('#serro',er);return}
-  const vao=[...recs.values()].map(r=>[r,onde2(r)]).filter(([r,l])=>mv.length&&(l[0]!==r.seccao||l[1]!==(r.temp||''))),b=$('#sguardar');b.disabled=true;diz('#serro','');
-  try{for(const[r,l]of vao)await col.doc(r.id).update({seccao:l[0],temp:l[1]});await gravaSec(sw);ds.close();rota();toast('Secções guardadas')}catch{diz('#serro','Não ficou guardado. Verifica a ligação e tenta outra vez.')}
+  const vao=[...recs.values()].map(r=>[r,onde2(r)]).filter(([r,l])=>mv.length&&(l[0]!==r.seccao||l[1]!==(r.temp||'')||l[2]!==(r.pasta||''))),b=$('#sguardar');b.disabled=true;diz('#serro','');
+  try{for(const[r,l]of vao)await col.doc(r.id).update({seccao:l[0],temp:l[1],pasta:l[2]});await gravaSec(sw);ds.close();rota();toast('Secções guardadas')}catch{diz('#serro','Não ficou guardado. Verifica a ligação e tenta outra vez.')}
   b.disabled=false});
 let vSel=new Set();
-function abrirMover(id){const r=id&&recs.get(id);vSel=new Set(r?[id]:[]);$('#dvt').textContent=r?'Mover receita':'Mover receitas';$('#vl').innerHTML=r?`<p style="margin:0">${esc(r.nome)}<br><span style="color:var(--soft)">Está em ${esc(onde(r))}</span></p>`:listaEsc('',vSel)||'<p>Ainda não há receitas.</p>';$('#vsel').innerHTML='';montaSel($('#vsel'),r?secOf(r).id:SEC[0].id,r?subOf(r)?.id||'':undefined);diz('#verro','');dv.showModal();dv.scrollTop=0}
+function abrirMover(id){const r=id&&recs.get(id);vSel=new Set(r?[id]:[]);$('#dvt').textContent=r?'Mover receita':'Mover receitas';$('#vl').innerHTML=r?`<p style="margin:0">${esc(r.nome)}<br><span style="color:var(--soft)">Está em ${esc(onde(r))}</span></p>`:listaEsc('',vSel)||'<p>Ainda não há receitas.</p>';$('#vsel').innerHTML='';montaSel($('#vsel'),r?secOf(r).id:SEC[0].id,r?subOf(r)?.id||'':undefined,r?pastaOf(r)?.id||'':'');diz('#verro','');dv.showModal();dv.scrollTop=0}
 $('#vl').addEventListener('change',e=>vSel[e.target.checked?'add':'delete'](e.target.value));$('#vcancelar').onclick=()=>dv.close();
 $('#fv').addEventListener('submit',async e=>{e.preventDefault();const er=semLiga()||(!vSel.size?'Escolhe pelo menos uma receita.':erroSel($('#vsel')));if(er){diz('#verro',er);return}
   const b=$('#vmover');b.disabled=true;diz('#verro','');
-  try{const d=await valSel($('#vsel')),antes=[...vSel].map(i=>recs.get(i)).filter(r=>r&&(r.seccao!==d.seccao||(r.temp||'')!==d.temp)).map(r=>({id:r.id,seccao:r.seccao,temp:r.temp||''}));
+  try{const d=await valSel($('#vsel')),antes=[...vSel].map(i=>recs.get(i)).filter(r=>r&&(r.seccao!==d.seccao||(r.temp||'')!==d.temp||(r.pasta||'')!==d.pasta)).map(r=>({id:r.id,seccao:r.seccao,temp:r.temp||'',pasta:r.pasta||''}));
     for(const x of antes)await col.doc(x.id).update(d);dv.close();if(aberta)rota();else if(location.hash==='#'+d.seccao)rota();else location.hash=d.seccao;
     if(antes.length)toast(antes.length===1?'Receita movida':antes.length+' receitas movidas','Anular',async()=>{try{for(const{id,...o}of antes)await col.doc(id).update(o);rota()}catch{toast('Não foi possível anular')}})
   }catch{diz('#verro','Não ficou guardado. Verifica a ligação e tenta outra vez.')}
@@ -612,7 +628,8 @@ function rota(salta){
 addEventListener('hashchange',()=>rota(true));
 $('#abas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value='';sec=b.dataset.s;if(location.hash.slice(1)===sec){lista();fotos()}else location.hash=sec});
 $('#q').addEventListener('input',()=>{lista();fotos()});
-$('#grupos').addEventListener('click',e=>{if(e.target.closest('[data-org]')){abrirSec();return}const b=e.target.closest('.mais');if(b?.dataset.menu)abrirMenu();else if(b)abrir(null,{seccao:b.dataset.ns,temp:b.dataset.ng})});
+$('#grupos').addEventListener('click',e=>{if(e.target.closest('[data-org]')){abrirSec();return}const ir=e.target.closest('[data-ir]');if(ir){document.getElementById(ir.dataset.ir)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+  const b=e.target.closest('.mais');if(b?.dataset.menu)abrirMenu();else if(b)abrir(null,{seccao:b.dataset.ns,temp:b.dataset.ng,pasta:b.dataset.np||''})});
 $('#nova').onclick=()=>sec==='menus'&&!$('#q').value.trim()?abrirMenu():abrir(null,{seccao:sec==='menus'?SEC[0].id:sec});
 $('#editar').onclick=()=>abrir(aberta,recs.get(aberta));
 $('#corpo').addEventListener('change',e=>{if(e.target.type==='checkbox'){riscos[e.target.checked?'add':'delete'](e.target.id);$('#limpar').hidden=!temRiscos();guardaUso()}});
@@ -629,23 +646,24 @@ let tt;function toast(t,acao,fn){clearTimeout(tt);const el=$('#toast');el.innerH
 /* ---------- formulário ---------- */
 const dlg=$('#dlg');
 /* escolher secção e subsecção, ou criar uma nova ali mesmo */
-function montaSel(el,a,b){el.v={a,b:b??(SEC.find(x=>x.id===a)?.sub[0]?.id||'')};desenhaSel(el)}
-function desenhaSel(el){const{a,b}=el.v,S=SEC.find(x=>x.id===a),n=el.id,chip=(g,v,t,on)=>`<label><input type="radio" name="${n+g}" id="${n+g+'-'+esc(v||'0')}" data-g="${g}" value="${esc(v)}" ${on?'checked':''}><span>${esc(t)}</span></label>`,subs=S?.sub||[];
-  const ja=[...el.querySelectorAll('input[type=text]')].map(i=>i.value);
-  el.innerHTML=`<fieldset><legend>Secção</legend><div class="op">${SEC.map(x=>chip('a',x.id,x.n,x.id===a)).join('')}${chip('a','+','+ Nova',a==='+')}</div><input type="text" maxlength="40" placeholder="Nome da nova secção" aria-label="Nome da nova secção" autocomplete="off" ${a==='+'?'':'hidden'}></fieldset><fieldset><legend>Subsecção</legend><div class="op">${subs.map(x=>chip('b',x.id,x.n,x.id===b)).join('')}${!subs.length||!b?chip('b','','Nenhuma',!b):''}${chip('b','+','+ Nova',b==='+')}</div><input type="text" maxlength="40" placeholder="Nome da nova subsecção" aria-label="Nome da nova subsecção" autocomplete="off" ${b==='+'?'':'hidden'}></fieldset>`;
+function montaSel(el,a,b,c){el.v={a,b:b??(SEC.find(x=>x.id===a)?.sub[0]?.id||''),c:c??''};desenhaSel(el)}
+function desenhaSel(el){const{a,b,c}=el.v,S=SEC.find(x=>x.id===a),n=el.id,chip=(g,v,t,on)=>`<label><input type="radio" name="${n+g}" id="${n+g+'-'+esc(v||'0')}" data-g="${g}" value="${esc(v)}" ${on?'checked':''}><span>${esc(t)}</span></label>`,subs=S?.sub||[],ps=subs.find(x=>x.id===b)?.sub||[];
+  const ja=[...el.querySelectorAll('input[type=text]')].map(i=>i.value),txt=(q,on)=>`<input type="text" maxlength="40" placeholder="Nome da nova ${q}" aria-label="Nome da nova ${q}" autocomplete="off" ${on?'':'hidden'}>`;
+  el.innerHTML=`<fieldset><legend>Secção</legend><div class="op">${SEC.map(x=>chip('a',x.id,x.n,x.id===a)).join('')}${chip('a','+','+ Nova',a==='+')}</div>${txt('secção',a==='+')}</fieldset><fieldset><legend>Subsecção</legend><div class="op">${subs.map(x=>chip('b',x.id,x.n,x.id===b)).join('')}${!subs.length||!b?chip('b','','Nenhuma',!b):''}${chip('b','+','+ Nova',b==='+')}</div>${txt('subsecção',b==='+')}</fieldset><fieldset ${b?'':'hidden'}><legend>Pasta</legend><div class="op">${ps.map(x=>chip('c',x.id,x.n,x.id===c)).join('')}${chip('c','','Nenhuma',!c||!ps.some(x=>x.id===c)&&c!=='+')}${chip('c','+','+ Nova',c==='+')}</div>${txt('pasta',c==='+')}</fieldset>`;
   el.querySelectorAll('input[type=text]').forEach((i,k)=>i.value=ja[k]||'')}
-document.addEventListener('change',e=>{const el=e.target.closest?.('.sel'),g=e.target.dataset?.g;if(!el||!g)return;el.v[g]=e.target.value;if(g==='a')el.v.b=SEC.find(x=>x.id===el.v.a)?.sub[0]?.id||'';desenhaSel(el);const novo=e.target.value==='+'?el.querySelectorAll('input[type=text]')[g==='a'?0:1]:document.getElementById(e.target.id);novo?.focus()});
-const erroSel=el=>{const[i,j]=el.querySelectorAll('input[type=text]');return el.v.a==='+'&&!nomeS(i.value)?'Falta o nome da nova secção.':el.v.b==='+'&&!nomeS(j.value)?'Falta o nome da nova subsecção.':''};
+document.addEventListener('change',e=>{const el=e.target.closest?.('.sel'),g=e.target.dataset?.g;if(!el||!g)return;el.v[g]=e.target.value;if(g==='a'){el.v.b=SEC.find(x=>x.id===el.v.a)?.sub[0]?.id||'';el.v.c=''}if(g==='b')el.v.c='';desenhaSel(el);const novo=e.target.value==='+'?el.querySelectorAll('input[type=text]')[{a:0,b:1,c:2}[g]]:document.getElementById(e.target.id);novo?.focus()});
+const erroSel=el=>{const[i,j,k]=el.querySelectorAll('input[type=text]');return el.v.a==='+'&&!nomeS(i.value)?'Falta o nome da nova secção.':el.v.b==='+'&&!nomeS(j.value)?'Falta o nome da nova subsecção.':el.v.b&&el.v.c==='+'&&!nomeS(k.value)?'Falta o nome da nova pasta.':''};
 const novoId=()=>'sec-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-async function valSel(el){const[i,j]=[...el.querySelectorAll('input[type=text]')].map(x=>nomeS(x.value)),c=structuredClone(SEC);let S=c.find(x=>x.id===el.v.a),t=el.v.b,mudou=false;
+async function valSel(el){const[i,j,k]=[...el.querySelectorAll('input[type=text]')].map(x=>nomeS(x.value)),c=structuredClone(SEC);let S=c.find(x=>x.id===el.v.a),t=el.v.b,z=el.v.c,mudou=false;
   if(el.v.a==='+'&&!(S=c.find(x=>norm(x.n)===norm(i)))){S={id:novoId(),n:i,sub:[]};c.push(S);mudou=true}
-  if(t==='+'){let u=S.sub.find(x=>norm(x.n)===norm(j));if(!u){u={id:novoId(),n:j};S.sub.push(u);mudou=true}t=u.id}
-  if(mudou)await gravaSec(c);return{seccao:S.id,temp:S.sub.some(x=>x.id===t)?t:''}}
+  if(t==='+'){let u=S.sub.find(x=>norm(x.n)===norm(j));if(!u){u={id:novoId(),n:j,sub:[]};S.sub.push(u);mudou=true}t=u.id}
+  const U=S.sub.find(x=>x.id===t);if(!U)z='';else if(z==='+'){U.sub=U.sub||[];let w=U.sub.find(x=>norm(x.n)===norm(k));if(!w){w={id:novoId(),n:k};U.sub.push(w);mudou=true}z=w.id}
+  if(mudou)await gravaSec(c);return{seccao:S.id,temp:U?t:'',pasta:U?.sub?.some(x=>x.id===z)?z:''}}
 const linhas=s=>s.split('\n').map(x=>x.replace(/^\s*(?:[-•–]|\d+[.)])\s+/,'').trim()).filter(Boolean);
 function ler(){return{nome:$('#fnome').value.trim(),descricao:$('#fdesc').value.trim(),tempo:$('#ftempo').value.trim(),doses:$('#fdoses').value.trim(),ingredientes:linhas($('#fing').value),passos:linhas($('#fpas').value),nota:$('#fnota').value.trim(),fonte:$('#ffonte').value.trim(),link:$('#flink').value.trim()}}
 function abrir(id,r={}){
   draftId=id;fotoNova=null;fotoFora=false;$('#dt').textContent=id?'Alterar receita':'Nova receita';
-  $('#fsel').innerHTML='';montaSel($('#fsel'),secOf(r).id,id?subOf(r)?.id||'':r.temp);
+  $('#fsel').innerHTML='';montaSel($('#fsel'),secOf(r).id,id?subOf(r)?.id||'':r.temp,id?pastaOf(r)?.id||'':r.pasta);
   $('#fnome').value=r.nome||'';$('#fdesc').value=r.descricao||'';$('#ftempo').value=r.tempo||'';$('#fdoses').value=r.doses||'';$('#fing').value=arr(r.ingredientes).join('\n');$('#fpas').value=arr(r.passos).join('\n');$('#fnota').value=r.nota||'';$('#ffonte').value=r.fonte||'';$('#flink').value=r.link||'';
   $('#ff').value='';previa('');if(fotoOk(r.foto)){if(urls.has(r.foto))previa(urls.get(r.foto));else buscaFoto(r.foto).then(u=>{if(draftId===id&&!fotoNova&&!fotoFora)previa(u)}).catch(()=>{})}$('#apagar').hidden=!id;erro('');
   if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
