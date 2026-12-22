@@ -23,7 +23,9 @@ const linha=(t,img,mau)=>{const d=document.createElement('div');if(img){const i=
   if(CHAVE.length<16){$('#estado').textContent='Falta a chave.';return}
   const {data}=await sb.auth.getUser();eu=data.user;
   $('#estado').textContent=eu?'Ligado como '+eu.email+'. À espera das imagens.':'Sem sessão: abre primeiro a CAMA e entra.';
-  setInterval(()=>{try{opener&&opener.postMessage({cama:'ola',pronta:!!eu},IG)}catch{}},800);
+  /* O relógio corre num worker para não abrandar quando este separador fica em segundo plano */
+  const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),500)'],{type:'text/javascript'})));
+  w.onmessage=()=>{try{opener&&opener.postMessage({cama:'ola',pronta:!!eu},IG)}catch{}};
 })();
 addEventListener('message',async e=>{
   if(e.origin!==IG||!e.data||e.data.chave!==CHAVE||!eu)return;
