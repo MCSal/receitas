@@ -1,5 +1,5 @@
 /* Receitas: abre sem internet com a última versão guardada e vai buscar a nova quando há rede. */
-const CACHE='receitas-v6';
+const CACHE='receitas-v7';
 const FICHEIROS=['./','index.html','supabase.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^receitas-v/.test(k)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
