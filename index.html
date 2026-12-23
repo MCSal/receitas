@@ -2,14 +2,14 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<title>MAGIC DUO</title>
+<title>M&amp;C Food</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="MAGIC DUO: receitas, eventos e listas de compras.">
+<meta name="description" content="M&amp;C Food: receitas, eventos e listas de compras.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#cb2c1b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MAGIC DUO">
+<meta name="apple-mobile-web-app-title" content="M&amp;C Food">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -53,7 +53,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #abas button:focus-visible{outline-offset:-4px}
 </style>
 <header id="topo"><div class="in">
-  <div class="l1"><h1>MAGIC DUO</h1>
+  <div class="l1"><h1>M&amp;C Food</h1>
     <button class="b forte" id="nova" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="novat">Nova</span></button><button id="conta" type="button" aria-label="Conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.500 2 7.500 6"/></svg></button></div>
   <div id="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
     <input id="q" type="search" placeholder="Procurar por nome ou ingrediente" aria-label="Procurar por nome ou ingrediente" autocomplete="off" enterkeyhint="search"></div>
@@ -237,7 +237,7 @@ dialog fieldset{border:0;margin:0;padding:0}
 </style>
 <div id="auth" hidden><form id="fa" novalidate>
   <div id="aprato"></div>
-  <h2 id="at">MAGIC DUO</h2><p id="as">Entra com o teu email para abrires as receitas.</p>
+  <h2 id="at">M&amp;C Food</h2><p id="as">Entra com o teu email para abrires as receitas.</p>
   <label id="ael"><span>Email</span><input type="email" id="aemail" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
   <label><span id="apl">Palavra-passe</span><input type="password" id="apass" autocomplete="current-password"></label>
   <p id="amsg" role="alert" hidden></p>
@@ -824,7 +824,7 @@ function desliga(){if(eu){poe('copia.'+eu.id,null);poe('sec.'+eu.id,null);if(!su
 
 const amsg=t=>{$('#amsg').hidden=!t;$('#amsg').textContent=t||''};
 function entrada(m){modo=m;const n=m==='nova';$('#auth').hidden=false;if(!$('#aprato').innerHTML)$('#aprato').innerHTML=prato({id:'entrada',nome:'burrata',ingredientes:['tomate cherry','manjericão','azeite']});
-  $('#at').textContent=n?'Nova palavra-passe':'MAGIC DUO';$('#as').textContent=n?'Escolhe a nova palavra-passe.':'Entra com o teu email para abrires as receitas.';$('#ael').hidden=$('#aesq').hidden=n;$('#ago').textContent=n?'Guardar palavra-passe':'Entrar';$('#apass').autocomplete=n?'new-password':'current-password';$('#apass').value='';amsg('')}
+  $('#at').textContent=n?'Nova palavra-passe':'M&C Food';$('#as').textContent=n?'Escolhe a nova palavra-passe.':'Entra com o teu email para abrires as receitas.';$('#ael').hidden=$('#aesq').hidden=n;$('#ago').textContent=n?'Guardar palavra-passe':'Entrar';$('#apass').autocomplete=n?'new-password':'current-password';$('#apass').value='';amsg('')}
 $('#fa').addEventListener('submit',async e=>{e.preventDefault();const email=$('#aemail').value.trim().toLowerCase(),password=$('#apass').value,b=$('#ago');
   if(!sb){amsg('Sem ligação ao servidor. Verifica a internet e volta a abrir a app.');return}
   if(modo==='nova'&&password.length<6){amsg('A palavra-passe tem de ter pelo menos 6 caracteres.');return}
