@@ -109,6 +109,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #dvideo{width:min(460px,100%)}#dvideo.yt{width:min(900px,100%)}#dvideo .vin{padding:18px 18px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
 #dvideo .vcab{display:flex;align-items:center;gap:12px}#dvideo h2{font-size:22px;flex:1;min-width:0}
 #vbox iframe{display:block;width:100%;border:0;border-radius:14px;background:#fff}#dvideo.yt #vbox iframe{aspect-ratio:16/9;height:auto;background:#000}
+#dvideo.fb #vbox iframe{aspect-ratio:9/16;height:auto;width:min(100%,calc(74vh*9/16));margin:0 auto;background:#000}#dvideo.fbh{width:min(900px,100%)}#dvideo.fbh #vbox iframe{aspect-ratio:16/9;width:100%}
 #dvideo .vnota{margin:0;color:var(--soft);font-size:14px}#dvideo .vnota a{color:var(--link)}
 #corpo{padding-top:26px;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .factos{display:flex;flex-wrap:wrap;gap:16px 44px;align-items:flex-end;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:28px}
@@ -605,11 +606,15 @@ $('#fm').addEventListener('submit',e=>{e.preventDefault();if(!eu){merro('Ainda s
   dm.close();if(mVolta&&aberta===mVolta&&mSel.has(mVolta)){ficha();fotos();toast('Evento criado com esta receita','Ver evento',()=>location.hash='m-'+id)}else if(location.hash==='#m-'+id){rota()}else location.hash='m-'+id;mVolta=null});
 $('#mapagar').onclick=async()=>{const m=menus.get(mId);if(!m)return;try{if(aEmpurrar)await aEmpurrar;falha(await sb.from('menus').delete().eq('id',m.id));menus.delete(m.id);sujos.delete(m.id);guardaMenus();dm.close();location.hash='menus';toast('Evento apagado','Anular',()=>{gravaMenu(m);location.hash='m-'+m.id})}catch{merro('Só é possível apagar com internet. Tenta outra vez.')}};
 
-/* ---------- ver o vídeo da receita dentro da app (leitor oficial do Instagram ou do YouTube) ---------- */
+/* ---------- ver o vídeo da receita dentro da app (leitor oficial do Instagram, do YouTube ou do Facebook) ---------- */
 function videoDe(l){l=String(l||'');let m=l.match(/^https:\/\/(?:www\.)?instagram\.com\/(reels?|p|tv)\/([\w-]{5,})/);
   if(m)return{k:'ig',src:`https://www.instagram.com/${m[1]==='p'?'p':'reel'}/${m[2]}/embed/`,nome:'Instagram'};
   m=l.match(/^https:\/\/(?:(?:www|m)\.youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
-  if(m)return{k:'yt',src:`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1`,nome:'YouTube'};return null}
+  if(m)return{k:'yt',src:`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&playsinline=1`,nome:'YouTube'};
+  if(/^https:\/\/(?:(?:www|m|web)\.)?facebook\.com\/(?:reel\/\d+|watch\/?\?(?:.*&)?v=\d+|[\w.-]+\/videos\/(?:[\w.-]+\/)?\d+|share\/[vr]\/\w+)|^https:\/\/fb\.watch\/\w+/.test(l)){
+    const h=/\/watch/.test(l)?l.split('#')[0]:l.split(/[?#]/)[0],deitado=/\/watch|\/videos\//.test(l);
+    return{k:deitado?'fb fbh':'fb',src:`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(h)}&show_text=false&width=500&autoplay=true`,nome:'Facebook'}}
+  return null}
 const dvid=$('#dvideo');
 function abrirVideo(id){const r=recs.get(id),v=r&&videoDe(r.link);if(!v)return;
   if(!navigator.onLine){toast('Para ver o vídeo é preciso internet.');return}
