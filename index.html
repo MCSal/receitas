@@ -51,6 +51,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:559px){#abas{gap:4px}#abas button{flex-direction:column;flex-wrap:nowrap;gap:4px;font-size:clamp(14px,4.1vw,17px);padding:8px 2px}}
 #abas button[data-s=menus]{position:sticky;right:0;background:color-mix(in srgb,var(--tomate) 80%,#000)}#abas button[aria-selected=true],#abas button[data-s=menus][aria-selected=true]{background:var(--bg);color:var(--ink)}
 #abas button:focus-visible{outline-offset:-4px}
+#abas.dobra{flex-wrap:wrap;overflow:visible;gap:5px;padding-bottom:12px}#abas.dobra button{flex:1 1 calc(100% / var(--por,4) - 5px);max-width:none;min-width:0;border-radius:14px;white-space:normal;text-wrap:balance}#abas.dobra button[data-s=menus]{position:static}
 </style>
 <header id="topo"><div class="in">
   <div class="l1"><h1>M&amp;C Food</h1>
@@ -709,10 +710,13 @@ function rota(salta){
   if(ok&&!vemDe)sec=secOf(recs.get(aberta)).id;
   $('#ficha').hidden=!ok;$('#pmenu').hidden=!m;$('#casa').hidden=!!(ok||m);
   ok?ficha():m?pagina():lista();fotos();if(salta)scrollTo(0,0);
-  const ab=$('#abas'),at=ab.querySelector('[aria-selected=true]:not([data-s=menus])');if(at&&ab.scrollWidth>ab.clientWidth)ab.scrollLeft=at.offsetLeft-ab.offsetLeft-12;
+  dobraAbas();const ab=$('#abas'),at=ab.querySelector('[aria-selected=true]:not([data-s=menus])');if(at&&ab.scrollWidth>ab.clientWidth)ab.scrollLeft=at.offsetLeft-ab.offsetLeft-12;
   $('meta[name=theme-color]').content=getComputedStyle(ok?$('#capa'):m?$('#mcapa'):$('#topo')).backgroundColor;
 }
 addEventListener('hashchange',()=>rota(true));
+/* quando as secções não cabem numa linha, as abas passam a duas linhas, todas à vista */
+function dobraAbas(){const ab=$('#abas'),n=ab.children.length;ab.classList.remove('dobra');if(n>2&&ab.scrollWidth>ab.clientWidth+2){ab.style.setProperty('--por',Math.ceil(n/2));ab.classList.add('dobra')}}
+let tAbas;addEventListener('resize',()=>{clearTimeout(tAbas);tAbas=setTimeout(dobraAbas,120)});
 $('#abas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value='';sec=b.dataset.s;if(location.hash.slice(1)===sec){lista();fotos()}else location.hash=sec});
 $('#q').addEventListener('input',()=>{lista();fotos()});
 $('#grupos').addEventListener('click',e=>{if(e.target.closest('[data-org]')){abrirSec();return}const ir=e.target.closest('[data-ir]');if(ir){document.getElementById(ir.dataset.ir)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
